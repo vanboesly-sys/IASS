@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EquipMonitor Pro - Laporan &amp; Analitik</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "error-container": "#93000a",
+                "secondary": "#68d3ff",
+                "surface-dim": "#131315",
+                "tertiary-fixed": "#ffdbcc",
+                "surface-container-highest": "#353437",
+                "inverse-primary": "#005bc1",
+                "primary-container": "#4b8eff",
+                "surface-container-low": "#1b1b1d",
+                "outline-variant": "#414755",
+                "inverse-surface": "#e4e2e4",
+                "surface-tint": "#adc6ff",
+                "primary-fixed": "#d8e2ff",
+                "surface": "#131315",
+                "on-tertiary": "#571e00",
+                "on-background": "#e4e2e4",
+                "secondary-fixed": "#bee9ff",
+                "surface-bright": "#39393b",
+                "on-primary-container": "#00285c",
+                "background": "#131315",
+                "on-secondary-container": "#002e3d",
+                "secondary-container": "#139cc7",
+                "primary-fixed-dim": "#adc6ff",
+                "surface-variant": "#353437",
+                "surface-container-high": "#2a2a2c",
+                "tertiary-container": "#ef6719",
+                "tertiary": "#ffb595",
+                "tertiary-fixed-dim": "#ffb595",
+                "on-secondary": "#003546",
+                "surface-container-lowest": "#0e0e10",
+                "on-error-container": "#ffdad6",
+                "surface-container": "#1f1f21",
+                "on-error": "#690005",
+                "inverse-on-surface": "#303032",
+                "on-surface": "#e4e2e4",
+                "primary": "#adc6ff",
+                "on-tertiary-fixed-variant": "#7c2e00",
+                "secondary-fixed-dim": "#68d3ff",
+                "on-tertiary-container": "#4c1a00",
+                "on-secondary-fixed-variant": "#004d64",
+                "on-secondary-fixed": "#001f2a",
+                "on-tertiary-fixed": "#351000",
+                "on-primary-fixed-variant": "#004493",
+                "on-primary": "#002e69",
+                "on-primary-fixed": "#001a41",
+                "error": "#ffb4ab",
+                "outline": "#8b90a0",
+                "on-surface-variant": "#c1c6d7"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "lg": "24px",
+                "margin-desktop": "32px",
+                "base": "4px",
+                "xs": "4px",
+                "sm": "8px",
+                "xl": "32px",
+                "md": "16px",
+                "margin-mobile": "16px",
+                "gutter": "20px"
+            },
+            "fontFamily": {
+                "body-md": ["Inter"],
+                "headline-lg": ["Inter"],
+                "label-caps": ["Inter"],
+                "headline-sm": ["Inter"],
+                "headline-md": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-lg": ["Inter"],
+                "data-display": ["JetBrains Mono"],
+                "display-lg": ["Inter"]
+            },
+            "fontSize": {
+                "body-md": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "headline-lg": ["32px", {"lineHeight": "1.25", "fontWeight": "600"}],
+                "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                "label-sm": ["11px", {"lineHeight": "1", "fontWeight": "500"}],
+                "body-lg": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "data-display": ["24px", {"lineHeight": "1", "letterSpacing": "-0.05em", "fontWeight": "500"}],
+                "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body { background-color: #0A0A0C; color: #e4e2e4; font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: #1C1C1E;
+            border: 1px solid #2C2C2E;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        .sidebar-active {
+            color: #adc6ff;
+            background: #2a2a2c;
+            border-left: 4px solid #adc6ff;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0e0e10; }
+        ::-webkit-scrollbar-thumb { background: #353437; border-radius: 3px; }
+        .sparkline {
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-lowest border-r border-outline-variant flex flex-col py-lg z-50 hidden md:flex">
+<div class="px-md mb-xl">
+<h1 class="font-headline-md text-headline-md text-primary">EquipMonitor</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">Pro v2.4</p>
+</div>
+<nav class="flex-1 space-y-sm">
+<a class="flex items-center gap-md py-sm px-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-md py-sm px-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">precision_manufacturing</span>
+<span class="font-label-caps text-label-caps">Equipment</span>
+</a>
+<a class="flex items-center gap-md py-sm px-md text-primary border-l-4 border-primary bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="font-label-caps text-label-caps">Analytics</span>
+</a>
+<a class="flex items-center gap-md py-sm px-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">build</span>
+<span class="font-label-caps text-label-caps">Maintenance</span>
+</a>
+<a class="flex items-center gap-md py-sm px-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span class="font-label-caps text-label-caps">Alerts</span>
+</a>
+</nav>
+<div class="px-md mt-auto pt-lg space-y-md">
+<button class="w-full py-sm bg-primary text-on-primary font-label-caps text-label-caps rounded-lg hover:opacity-90 transition-all">
+                Generate Report
+            </button>
+<div class="space-y-xs">
+<a class="flex items-center gap-md py-xs text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-md py-xs text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span class="font-label-caps text-label-caps">Support</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-[240px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container border-b border-outline-variant flex justify-between items-center w-full h-16 px-md md:px-lg">
+<div class="flex items-center gap-md">
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Laporan &amp; Analitik</h2>
+</div>
+<div class="flex items-center gap-lg">
+<div class="hidden md:flex bg-surface-container-low rounded-full px-md py-sm items-center border border-outline-variant w-64">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md text-on-surface w-full" placeholder="Cari data..." type="text"/>
+</div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="flex items-center gap-sm ml-md pl-md border-l border-outline-variant">
+<div class="text-right hidden sm:block">
+<p class="font-label-caps text-label-caps text-on-surface">Admin User</p>
+<p class="text-[10px] text-primary">Senior Engineer</p>
+</div>
+<img class="w-8 h-8 rounded-full border border-primary" data-alt="A professional headshot of a middle-aged male systems engineer with short dark hair, wearing a navy blue company polo shirt, smiling confidently against a soft-focus industrial control room background. The lighting is crisp and modern, matching a high-tech corporate dashboard aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATQgXNlxhrlC1CG8anj0UP0SP4av2H3mo_Z3yd6qGGGGyD4m1CnuIn_ypoYhbUnxBuLT4CcjNQXFBn0WF4WCTFLcMa0ptyd7kM-szUwYblg8OinSzr7vuxYv0GcIFmctLscM_bvle5mKvijXESuJy6DvtqatfvuPkoKBUPGfkTRoJmnbqoP4sF4mQMPzslLX1mOuagetYAl21xsOzAug1O6uIhtAoEwDbTFb6XKEzRjB4nPJ7R1R75dw"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="p-md md:p-xl space-y-lg">
+<!-- Filters & Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
+<div class="flex flex-wrap items-center gap-sm">
+<div class="bg-surface-container-high border border-outline-variant rounded-lg px-md py-sm flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="text-body-md">01 Jan 2024 - 31 Jan 2024</span>
+<span class="material-symbols-outlined text-[18px] cursor-pointer">expand_more</span>
+</div>
+<select class="bg-surface-container-high border border-outline-variant rounded-lg px-md py-sm text-body-md focus:ring-primary focus:border-primary">
+<option>Semua Lini Produksi</option>
+<option>Lini A - Perakitan</option>
+<option>Lini B - Pengemasan</option>
+</select>
+</div>
+<div class="flex items-center gap-sm">
+<button class="flex items-center gap-sm px-md py-sm border border-secondary text-secondary rounded-lg font-label-caps text-label-caps hover:bg-secondary/10 transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Ekspor PDF
+                    </button>
+<button class="flex items-center gap-sm px-md py-sm bg-primary text-on-primary rounded-lg font-label-caps text-label-caps hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-[18px]">share</span>
+                        Bagikan
+                    </button>
+</div>
+</div>
+<!-- KPI Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="glass-card p-md rounded-xl border-l-4 border-l-primary">
+<div class="flex justify-between items-start">
+<p class="font-label-caps text-label-caps text-on-surface-variant">Efisiensi OEE Rata-rata</p>
+<span class="material-symbols-outlined text-primary">trending_up</span>
+</div>
+<div class="mt-sm">
+<p class="font-data-display text-display-lg text-on-surface">84.2%</p>
+<p class="text-label-sm text-secondary">+2.4% dari bulan lalu</p>
+</div>
+</div>
+<div class="glass-card p-md rounded-xl border-l-4 border-l-tertiary">
+<div class="flex justify-between items-start">
+<p class="font-label-caps text-label-caps text-on-surface-variant">Frekuensi Kerusakan</p>
+<span class="material-symbols-outlined text-tertiary">precision_manufacturing</span>
+</div>
+<div class="mt-sm">
+<p class="font-data-display text-display-lg text-on-surface">12</p>
+<p class="text-label-sm text-error">-15% peningkatan downtime</p>
+</div>
+</div>
+<div class="glass-card p-md rounded-xl border-l-4 border-l-secondary">
+<div class="flex justify-between items-start">
+<p class="font-label-caps text-label-caps text-on-surface-variant">Biaya Pemeliharaan</p>
+<span class="material-symbols-outlined text-secondary">payments</span>
+</div>
+<div class="mt-sm">
+<p class="font-data-display text-display-lg text-on-surface">Rp 42.5jt</p>
+<p class="text-label-sm text-on-surface-variant">Sesuai anggaran</p>
+</div>
+</div>
+<div class="glass-card p-md rounded-xl border-l-4 border-l-primary-container">
+<div class="flex justify-between items-start">
+<p class="font-label-caps text-label-caps text-on-surface-variant">Prediksi Umur Mesin</p>
+<span class="material-symbols-outlined text-primary-container">psychology</span>
+</div>
+<div class="mt-sm">
+<p class="font-data-display text-display-lg text-on-surface">92%</p>
+<p class="text-label-sm text-secondary">Kondisi Optimal</p>
+</div>
+</div>
+</div>
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- OEE Trend -->
+<div class="lg:col-span-8 glass-card p-lg rounded-xl overflow-hidden relative">
+<div class="flex justify-between items-center mb-lg">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Tren Efisiensi OEE</h3>
+<p class="text-body-md text-on-surface-variant">Visualisasi performa produksi 24 jam terakhir</p>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant">more_vert</button>
+</div>
+<div class="h-64 w-full flex items-end gap-2 px-md">
+<!-- Simplified bar chart simulation -->
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[60%] hover:bg-primary transition-all group relative">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-surface-container-highest px-2 py-1 rounded text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">72%</div>
+</div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[75%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[65%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[85%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[90%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[80%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[95%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[70%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[85%] hover:bg-primary transition-all group relative"></div>
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[88%] hover:bg-primary transition-all group relative"></div>
+</div>
+<div class="flex justify-between mt-sm text-label-sm text-on-surface-variant font-data-display">
+<span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>00:00</span><span>04:00</span>
+</div>
+</div>
+<!-- Breakdown Frequency -->
+<div class="lg:col-span-4 glass-card p-lg rounded-xl flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-md">Frekuensi Kerusakan</h3>
+<div class="flex-1 flex flex-col justify-center items-center py-lg relative">
+<div class="w-40 h-40 rounded-full border-8 border-surface-container-highest flex items-center justify-center relative">
+<div class="text-center">
+<p class="font-data-display text-headline-lg text-on-surface">15</p>
+<p class="text-label-sm text-on-surface-variant">Kejadian</p>
+</div>
+<!-- Circular segment mockup -->
+<svg class="absolute inset-0 w-full h-full -rotate-90">
+<circle cx="80" cy="80" fill="none" r="76" stroke="#ef6719" stroke-dasharray="100 480" stroke-linecap="round" stroke-width="8"></circle>
+<circle cx="80" cy="80" fill="none" r="76" stroke="#adc6ff" stroke-dasharray="250 480" stroke-dashoffset="-100" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+</div>
+<div class="mt-lg w-full space-y-sm">
+<div class="flex justify-between items-center text-body-md">
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span>Lini Perakitan</span>
+</div>
+<span class="font-data-display">60%</span>
+</div>
+<div class="flex justify-between items-center text-body-md">
+<div class="flex items-center gap-sm">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span>Lini Pengemasan</span>
+</div>
+<span class="font-data-display">40%</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-auto py-sm border border-outline-variant rounded-lg text-label-caps text-label-caps hover:bg-surface-container-high">Lihat Detail Lini</button>
+</div>
+</div>
+<!-- AI Predictive & Summary -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+<!-- AI Predictive Analysis -->
+<div class="glass-card p-lg rounded-xl relative overflow-hidden">
+<!-- Background Glow for AI theme -->
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/5 rounded-full blur-[100px]"></div>
+<div class="flex items-center gap-sm mb-lg">
+<span class="material-symbols-outlined text-primary-container">psychology</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Analisis Prediktif AI</h3>
+</div>
+<div class="space-y-md relative z-10">
+<div class="p-md bg-surface-container-low rounded-lg border border-outline-variant">
+<div class="flex justify-between items-start mb-sm">
+<h4 class="font-body-lg font-bold text-on-surface">Motor Konveyor #12</h4>
+<span class="px-2 py-0.5 bg-error-container text-on-error-container text-[10px] rounded uppercase font-bold">Resiko Tinggi</span>
+</div>
+<p class="text-body-md text-on-surface-variant mb-md">Anomali getaran terdeteksi melebihi ambang batas 15% dari profil normal.</p>
+<div class="flex items-center gap-md">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error w-[88%]"></div>
+</div>
+<span class="text-label-sm font-data-display">88% Kegagalan</span>
+</div>
+<p class="mt-sm text-label-sm text-tertiary italic">Rekomendasi: Jadwalkan pelumasan ulang dalam 48 jam.</p>
+</div>
+<div class="p-md bg-surface-container-low rounded-lg border border-outline-variant">
+<div class="flex justify-between items-start mb-sm">
+<h4 class="font-body-lg font-bold text-on-surface">Unit Hidrolik B-4</h4>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] rounded uppercase font-bold">Stabil</span>
+</div>
+<p class="text-body-md text-on-surface-variant mb-md">Suhu operasional stabil pada 54°C. Tidak ada degradasi komponen terdeteksi.</p>
+<div class="flex items-center gap-md">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[12%]"></div>
+</div>
+<span class="text-label-sm font-data-display">12% Kegagalan</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Production Line Summary -->
+<div class="glass-card p-lg rounded-xl">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-lg">Ringkasan Performa Lini</h3>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-label-caps text-label-caps text-on-surface-variant border-b border-outline-variant">
+<th class="pb-md font-bold">Lini Produksi</th>
+<th class="pb-md font-bold text-center">Output</th>
+<th class="pb-md font-bold text-center">Kualitas</th>
+<th class="pb-md font-bold text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="group hover:bg-surface-container-high transition-colors">
+<td class="py-md">
+<p class="font-body-md font-bold text-on-surface">Lini A - Main Chassis</p>
+<p class="text-[10px] text-on-surface-variant">Shift Pagi (08:00 - 16:00)</p>
+</td>
+<td class="py-md text-center font-data-display text-body-md">1,240</td>
+<td class="py-md text-center">
+<span class="text-secondary font-data-display text-body-md">99.2%</span>
+</td>
+<td class="py-md text-right">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary mr-sm"></span>
+<span class="text-label-sm">Berjalan</span>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-high transition-colors">
+<td class="py-md">
+<p class="font-body-md font-bold text-on-surface">Lini B - Electronic SMT</p>
+<p class="text-[10px] text-on-surface-variant">Shift Pagi (08:00 - 16:00)</p>
+</td>
+<td class="py-md text-center font-data-display text-body-md">4,850</td>
+<td class="py-md text-center">
+<span class="text-error font-data-display text-body-md">94.5%</span>
+</td>
+<td class="py-md text-right">
+<span class="inline-block w-2 h-2 rounded-full bg-tertiary mr-sm"></span>
+<span class="text-label-sm">Pemeliharaan</span>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-high transition-colors">
+<td class="py-md">
+<p class="font-body-md font-bold text-on-surface">Lini C - Final Assembly</p>
+<p class="text-[10px] text-on-surface-variant">Shift Pagi (08:00 - 16:00)</p>
+</td>
+<td class="py-md text-center font-data-display text-body-md">980</td>
+<td class="py-md text-center">
+<span class="text-secondary font-data-display text-body-md">99.8%</span>
+</td>
+<td class="py-md text-right">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary mr-sm"></span>
+<span class="text-label-sm">Berjalan</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mt-lg flex justify-center">
+<button class="text-primary font-label-caps text-label-caps flex items-center gap-sm hover:underline">
+                            Lihat Semua Data Lini
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Decoration -->
+<footer class="mt-auto py-lg px-xl bg-surface-container-lowest border-t border-outline-variant flex flex-col md:flex-row justify-between items-center text-on-surface-variant gap-md">
+<p class="text-label-sm">© 2024 EquipMonitor Pro - Sistem Manajemen Industri Terpadu</p>
+<div class="flex gap-lg">
+<a class="text-label-sm hover:text-primary" href="#">Kebijakan Privasi</a>
+<a class="text-label-sm hover:text-primary" href="#">Ketentuan Layanan</a>
+<a class="text-label-sm hover:text-primary" href="#">Log Aktivitas</a>
+</div>
+</footer>
+</main>
+<!-- FAB (Mobile Only Filter) -->
+<button class="md:hidden fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center z-50">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+<script>
+        // Micro-interactions and subtle effects
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Simulating some real-time data updates
+        setInterval(() => {
+            const oeeMain = document.querySelector('.font-data-display.text-display-lg');
+            if (oeeMain) {
+                const currentVal = parseFloat(oeeMain.innerText);
+                const variance = (Math.random() - 0.5) * 0.1;
+                oeeMain.innerText = (currentVal + variance).toFixed(1) + '%';
+            }
+        }, 5000);
+    </script>
+</body></html>
