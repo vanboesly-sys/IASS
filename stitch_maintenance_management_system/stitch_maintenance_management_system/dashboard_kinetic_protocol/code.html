@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kinetic Ops // Terminal v7.0</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Geist:wght@300;400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.92; }
+            10% { opacity: 0.98; }
+            15% { opacity: 0.9; }
+            20% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+        @keyframes pulse-red {
+            0%, 100% { background-color: rgba(147, 0, 10, 0.2); border-color: #ffb4ab; }
+            50% { background-color: rgba(147, 0, 10, 0.6); border-color: #ff5451; box-shadow: 0 0 15px #ff5451; }
+        }
+        .scanline-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(173, 198, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .crt-flicker { animation: flicker 0.15s infinite; }
+        .clip-path-angled { clip-path: polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%); }
+        .industrial-border { border-left: 4px solid; }
+        .red-alert-flash { animation: pulse-red 1.5s infinite; }
+        .octagonal { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed": "#d8e2ff",
+                      "surface-dim": "#0b1326",
+                      "surface-variant": "#2d3449",
+                      "on-secondary-fixed-variant": "#653e00",
+                      "secondary-fixed": "#ffddb8",
+                      "secondary-fixed-dim": "#ffb95f",
+                      "on-primary-fixed": "#001a42",
+                      "on-surface": "#dae2fd",
+                      "surface-tint": "#adc6ff",
+                      "inverse-on-surface": "#283044",
+                      "primary-container": "#4d8eff",
+                      "inverse-surface": "#dae2fd",
+                      "on-tertiary": "#68000a",
+                      "on-background": "#dae2fd",
+                      "on-secondary-fixed": "#2a1700",
+                      "on-primary-fixed-variant": "#004395",
+                      "on-tertiary-fixed": "#410004",
+                      "secondary": "#ffb95f",
+                      "tertiary": "#ffb3ad",
+                      "surface-container-highest": "#2d3449",
+                      "outline-variant": "#424754",
+                      "tertiary-fixed-dim": "#ffb3ad",
+                      "error-container": "#93000a",
+                      "background": "#0b1326",
+                      "on-secondary-container": "#5b3800",
+                      "surface-bright": "#31394d",
+                      "primary-fixed-dim": "#adc6ff",
+                      "surface-container-high": "#222a3d",
+                      "error": "#ffb4ab",
+                      "on-tertiary-fixed-variant": "#930013",
+                      "outline": "#8c909f",
+                      "tertiary-container": "#ff5451",
+                      "on-tertiary-container": "#5c0008",
+                      "inverse-primary": "#005ac2",
+                      "surface-container-low": "#131b2e",
+                      "surface-container-lowest": "#060e20",
+                      "on-error": "#690005",
+                      "on-secondary": "#472a00",
+                      "on-surface-variant": "#c2c6d6",
+                      "tertiary-fixed": "#ffdad7",
+                      "secondary-container": "#ee9800",
+                      "primary": "#adc6ff",
+                      "on-primary": "#002e6a",
+                      "on-error-container": "#ffdad6",
+                      "surface-container": "#171f33",
+                      "surface": "#0b1326",
+                      "on-primary-container": "#00285d"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "panel-padding": "20px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "32px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Space Grotesk"],
+                      "body-md": ["Geist"],
+                      "display-lg": ["Space Grotesk"],
+                      "label-sm": ["JetBrains Mono"],
+                      "label-md": ["JetBrains Mono"],
+                      "headline-md": ["Space Grotesk"],
+                      "body-lg": ["Geist"]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-md": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["10px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "label-md": ["12px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "headline-md": ["20px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary selection:text-on-primary overflow-hidden">
+<div class="scanline-overlay"></div>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full flex flex-col z-40 bg-surface-dim dark:bg-surface-dim border-r-4 border-primary w-64">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-12 h-12 bg-primary octagonal flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A detailed digital portrait of a Mecha Unit 01 pilot, styled after 90s cyber-noir anime. The character has sharp, angular features, wearing a high-tech obsidian flight suit with glowing blue circuits. The lighting is dramatic, high-contrast, with neon reflections on the visor. The overall aesthetic is industrial and authoritative, with a grainy tech-texture overlay." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMrvVmi6y4erH5DKCKdMeCIizVWpYgTSV7ZNDEFHLUErnQnfj3_uq-g0Q-W2M6MjukVxExGLPbNwIrV3gLokQKwhkDxGalYKl1nZ0_BNcGUshBwNZIAvnIGnjt5ihiWhfj7wWH-AXNt-oOYeM8lUJd4HyKJNG5mER3MxNk1ueGE7d3J9-l1wnVPUumymADzF28yEsWDrQQzhxIJ2qX9MiEweWemnmCNSpHV5LseF48brsqkUoYozUD"/>
+</div>
+<div>
+<h1 class="font-display-lg text-headline-md font-black text-primary italic tracking-tight leading-none">KINETIC OPS</h1>
+<p class="font-label-sm text-label-sm text-primary/70 tracking-widest uppercase">Sector-07 Terminal</p>
+</div>
+</div>
+<div class="space-y-2">
+<!-- Dashboard Active -->
+<div class="bg-primary text-on-primary font-bold flex items-center gap-4 p-4 clip-path-angled cursor-pointer transition-all active:translate-x-1">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</div>
+<!-- Inactive Tabs -->
+<div class="text-on-surface hover:bg-surface-variant/50 flex items-center gap-4 p-4 transition-colors cursor-pointer active:translate-x-1 border-l-4 border-transparent hover:border-secondary">
+<span class="material-symbols-outlined">trolley</span>
+<span class="font-label-md text-label-md">Work Orders</span>
+</div>
+<div class="text-on-surface hover:bg-surface-variant/50 flex items-center gap-4 p-4 transition-colors cursor-pointer active:translate-x-1 border-l-4 border-transparent hover:border-secondary">
+<span class="material-symbols-outlined">precision_manufacturing</span>
+<span class="font-label-md text-label-md">Assets</span>
+</div>
+<div class="text-on-surface hover:bg-surface-variant/50 flex items-center gap-4 p-4 transition-colors cursor-pointer active:translate-x-1 border-l-4 border-transparent hover:border-secondary">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-md text-label-md">Scheduler</span>
+</div>
+<div class="text-on-surface hover:bg-surface-variant/50 flex items-center gap-4 p-4 transition-colors cursor-pointer active:translate-x-1 border-l-4 border-transparent hover:border-secondary">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-md text-label-md">Analytics</span>
+</div>
+</div>
+</div>
+<div class="mt-auto p-6 space-y-4">
+<button class="w-full py-3 bg-secondary text-on-secondary-fixed font-bold text-label-md tracking-tighter uppercase clip-path-angled hover:drop-shadow-[0_0_8px_rgba(255,185,95,0.6)] active:scale-95 transition-all">
+                New Work Order
+            </button>
+<div class="pt-4 border-t border-surface-variant space-y-2">
+<div class="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors cursor-pointer p-2">
+<span class="material-symbols-outlined text-[18px]">memory</span>
+<span class="font-label-md text-label-md">System Health</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors cursor-pointer p-2">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span class="font-label-md text-label-md">Logs</span>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-64 h-screen flex flex-col overflow-hidden relative">
+<!-- TopNavBar HUD -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 bg-surface-container-low dark:bg-surface-container-low border-b-4 border-surface-variant sticky top-0 z-30">
+<div class="flex items-center gap-8">
+<div class="font-label-md text-label-md flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+<span class="text-primary-fixed uppercase tracking-widest">System Status: Optimal</span>
+</div>
+<div class="hidden md:flex gap-6">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Uptime: 1,492h</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Lat: 12ms</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Sync: 100%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex gap-2 mr-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-white transition-colors">notifications</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-white transition-colors">settings</span>
+</div>
+<div class="flex items-center gap-3 bg-surface-variant/30 px-3 py-1 border-l-2 border-primary">
+<span class="font-label-md text-label-md text-on-surface">A. Rivera</span>
+<div class="w-8 h-8 rounded-full border-2 border-primary overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-quality 90s mecha anime style profile picture of Alex Rivera, a technical operations manager. He has spiky dark hair, a confident expression, and wears an industrial maintenance jumpsuit with tech patches. Background is a glowing neon hangar. Sharp cel-shaded lines and a limited palette of blue and orange." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJO2G3KqND4fckn4o0Nk9-ExNbu5h453EFq_rfqBIxWMoNf4zCYvcCPSHdfkJ044RCwATPavVELqOO_OCul1wKlLYb-Eqp76yB6nyhCASphD1zNFRUqfA0anMaheFE5h6hkCy-GmDJ0i_NIJ746JQJ0dmKX4mWFnpdPyByrTZBupMgj_U_C4464ucjmmB8jl9Cixs4A9zonOfe_DtrSZS-lvaj4IrqHCDbHZ4WVQ0QeALxYR_nfhfL"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<div class="flex-1 overflow-y-auto p-margin-desktop">
+<div class="grid grid-cols-12 gap-6 h-full">
+<!-- Left Column: Metrics & Scheduled -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<!-- Key Metrics: Glowing Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-surface-container-high border-l-4 border-primary p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-9xl">speed</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Asset Uptime</h3>
+<span class="font-label-sm text-label-sm text-primary/40 font-mono">SYS_ID: 808-X</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary drop-shadow-[0_0_10px_rgba(173,198,255,0.5)]">98.4</span>
+<span class="font-headline-md text-headline-md text-primary/60">%</span>
+</div>
+<div class="mt-4 flex gap-1 h-2">
+<div class="bg-primary flex-1"></div>
+<div class="bg-primary flex-1"></div>
+<div class="bg-primary flex-1"></div>
+<div class="bg-primary flex-1"></div>
+<div class="bg-primary flex-1"></div>
+<div class="bg-primary/20 flex-1"></div>
+</div>
+</div>
+<div class="bg-surface-container-high border-l-4 border-secondary p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+<span class="material-symbols-outlined text-9xl">timer</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Mean Time To Repair</h3>
+<span class="font-label-sm text-label-sm text-secondary/40 font-mono">SYS_ID: 404-T</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-secondary drop-shadow-[0_0_10px_rgba(255,185,95,0.4)]">4.2</span>
+<span class="font-headline-md text-headline-md text-secondary/60">h</span>
+</div>
+<div class="mt-4 font-label-md text-label-md text-on-surface-variant italic">
+                                -1.2h since last tactical cycle
+                            </div>
+</div>
+</div>
+<!-- Upcoming Preventive Maintenance: Industrial List -->
+<div class="bg-surface-container border-l-4 border-surface-variant p-gutter">
+<div class="flex justify-between items-center mb-6 border-b border-surface-variant pb-4">
+<h2 class="font-headline-md text-headline-md uppercase tracking-tight flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">engineering</span>
+                                Upcoming Preventive Maintenance
+                            </h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">6 SCHEDULED</span>
+</div>
+<div class="space-y-4">
+<!-- Maintenance Item -->
+<div class="flex items-center gap-gutter bg-surface-container-low p-4 border border-surface-variant/30 hover:border-primary/50 transition-colors group cursor-pointer">
+<div class="w-16 h-16 bg-surface-variant octagonal flex-shrink-0 flex items-center justify-center border border-primary/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Macro detail shot of a mecha hydraulic piston with visible grease and industrial serial numbers. The style is detailed industrial anime, highlighting mechanical wear and high-tech precision. The colors are muted steel with blue reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0RuWqD8NZgY6G9wlODSfWF2SYBLyo05E9Mb9Uqcxxvssa2GI9Gip_LwwXA6z33leOvbxgy8mxcK7K7rl0CG6WCCbJ-PuuGFPSIRuGsgurxjmJKYufOiztF7FQ-3bprZDhx_pmanuorTd8W32TGp0Gr8dd5-FXDX19gAwoYNSNVwj8m1c0sVdFfLorRqwou5v-a6Bma9u3RUFQJ44xtzcE_lE7V6W5W0KYjZJAkkMu6ZEjlRrgUkDd"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<h4 class="font-headline-md text-body-lg font-bold group-hover:text-primary transition-colors">Linear Actuator Calibration</h4>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">In 4 Hours</span>
+</div>
+<p class="font-body-md text-on-surface-variant text-sm mt-1">Hangar-C // Unit-04 // Secondary Drive Train</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="px-2 py-0.5 bg-primary/10 border border-primary/30 text-primary text-[10px] font-bold uppercase">Routine</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+<!-- Maintenance Item -->
+<div class="flex items-center gap-gutter bg-surface-container-low p-4 border border-surface-variant/30 hover:border-primary/50 transition-colors group cursor-pointer">
+<div class="w-16 h-16 bg-surface-variant octagonal flex-shrink-0 flex items-center justify-center border border-primary/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Mechanical detail of a thermal exhaust port for an industrial reactor, featuring cooling fins and high-tech plating. Cyberpunk industrial aesthetic with sharp edges and complex mechanical textures. Dark moody lighting with amber glow from internal vents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMRQP8PMp7QgFc5cv743ql5RJ4csyK7UYVVIfqtiT0Ntt0WMggXo-cgT-dT0-fV6kgydCruCcnDKNf3f0KqOh_vzqAhnLZb3SmtyMTKwECc6LRnq0l161Xaipfzj660nVooXOvI2VjVMHrX1eYA6CyBXfeE-S3TXkkZdd-5blFGCZrzRLJz5uiy4ltU3tgv7lwQU10-fsRjkBSzLZAiELOa0-mK7cFu8seQkpsUS1Er7xC4DZNEJFq"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<h4 class="font-headline-md text-body-lg font-bold group-hover:text-primary transition-colors">Thermal Port Thermal Flush</h4>
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Tomorrow</span>
+</div>
+<p class="font-body-md text-on-surface-variant text-sm mt-1">Core Sector // Reactor-1 // Cooling Loop Alpha</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="px-2 py-0.5 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-bold uppercase">Priority</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+<!-- Maintenance Item -->
+<div class="flex items-center gap-gutter bg-surface-container-low p-4 border border-surface-variant/30 hover:border-primary/50 transition-colors group cursor-pointer">
+<div class="w-16 h-16 bg-surface-variant octagonal flex-shrink-0 flex items-center justify-center border border-primary/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A close-up view of a circuit board and data port on a futuristic robotic limb. Green data wires and illuminated status LEDs. The style is high-definition technical anime, very dense with information and industrial detail. Professional and precise visual." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVfSQilGS1s_aYAOsRhC43z8mhKhtrqzkrye9zjwBCkRC1HN4vCAzb4UrFIQLriLdyRtBowqhgdaHarrmwtPAU5OzlUJ_euhTSoRn30h8zzL9xT9UtNNvpKi4Ul4WhGcnzeLU4hwBciM-ianVhHFuLxXiuZaEwmGAUbOBA91uVML04-vN45tUV_PjD_5kKqEXB0M2r3kCDE3jMJ6xAnKy5iwCPcaVBtVs8a8iLJ8fP-OH01AAzNo1h"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between">
+<h4 class="font-headline-md text-body-lg font-bold group-hover:text-primary transition-colors">Data Link Scrubbing</h4>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-bold">Scheduled</span>
+</div>
+<p class="font-body-md text-on-surface-variant text-sm mt-1">Comms Deck // Relay Array-9 // Logic Core</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="px-2 py-0.5 bg-surface-variant border border-outline-variant text-on-surface-variant text-[10px] font-bold uppercase">Standard</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Critical Alerts & HUD Visuals -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+<!-- Critical Alerts Sidebar -->
+<div class="flex-1 bg-surface-container-lowest border-4 border-error/20 flex flex-col overflow-hidden">
+<div class="bg-error-container p-4 red-alert-flash flex justify-between items-center">
+<h2 class="font-headline-md text-headline-md text-on-error uppercase font-black tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">warning</span>
+                                Critical Alerts
+                            </h2>
+<span class="font-label-sm text-label-sm px-2 py-1 bg-on-error text-error font-black">ACT_03</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-error-container/10 to-transparent">
+<!-- Alert Item -->
+<div class="p-4 bg-surface-variant/40 border border-error relative group cursor-pointer">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-1">error</span>
+<div>
+<div class="font-label-md text-error font-bold uppercase tracking-tight">Main Reactor Overpressure</div>
+<p class="text-xs text-on-surface-variant font-mono mt-1">CODE: REACTOR_CRIT_02 // Sector 4</p>
+<p class="text-sm mt-2 text-on-surface">Emergency purge required in cooling manifold 7. Pressure exceeding 104% nominal.</p>
+</div>
+</div>
+<div class="mt-4 flex justify-end gap-2">
+<button class="px-3 py-1 bg-error text-on-error text-[10px] font-black uppercase tracking-tighter">Respond Now</button>
+</div>
+</div>
+<!-- Alert Item -->
+<div class="p-4 bg-surface-variant/40 border border-error/50 relative group cursor-pointer opacity-80 hover:opacity-100 transition-opacity">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-1">sensors_off</span>
+<div>
+<div class="font-label-md text-error font-bold uppercase tracking-tight">Perimeter Sensor Offline</div>
+<p class="text-xs text-on-surface-variant font-mono mt-1">CODE: SEN_FLT_99 // East Wall</p>
+<p class="text-sm mt-2 text-on-surface">Signal lost for sensors 041-055. Sabotage suspected or extreme interference.</p>
+</div>
+</div>
+</div>
+<!-- Alert Item -->
+<div class="p-4 bg-surface-variant/40 border border-error/50 relative group cursor-pointer opacity-80 hover:opacity-100 transition-opacity">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-1">emergency_home</span>
+<div>
+<div class="font-label-md text-error font-bold uppercase tracking-tight">Hydraulic Leak Detected</div>
+<p class="text-xs text-on-surface-variant font-mono mt-1">CODE: MECH_LEAK_01 // Unit 07</p>
+<p class="text-sm mt-2 text-on-surface">Pressure drop in primary leg assembly. Performance degraded to 65%.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-surface-dim border-t border-error/20 flex flex-col gap-2">
+<div class="flex justify-between items-center text-[10px] font-mono text-error/60 uppercase">
+<span>Threat Level: High</span>
+<span>Security: Lockdown Ready</span>
+</div>
+<div class="h-1 bg-error/20 w-full overflow-hidden">
+<div class="h-full bg-error w-3/4 animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Tech HUD Visual: Hangar Cam -->
+<div class="h-48 bg-surface-container-high border-t-4 border-primary relative group overflow-hidden">
+<div class="absolute inset-0 z-10 p-4 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="font-mono text-[10px] text-primary bg-black/60 px-2 py-0.5 border border-primary/40">CAM_LIVE // HANGAR_07</div>
+<div class="w-3 h-3 bg-error rounded-full animate-pulse shadow-[0_0_8px_red]"></div>
+</div>
+<div class="font-mono text-[8px] text-primary/70 tracking-widest uppercase">
+                                COORD: 34.551 N // 139.221 E <br/>
+                                SPECTRA: IR-ENABLED // ACTIVE_SCAN
+                            </div>
+</div>
+<img class="w-full h-full object-cover grayscale brightness-50 contrast-125 group-hover:scale-105 transition-transform duration-500" data-alt="A wide angle security camera view of a massive dark industrial hangar where a mecha suit is being repaired. Sparks fly in the distance. The view is overlayed with digital readouts, crosshairs, and scanlines. The style is 90s technical anime with a cool blue and gray color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1XsYsIFcyAzynsPjIZIObHbSM1KBotCc0N6UQZr9Xr40xDDDMHAeEPt_xfR4J4OffAOUP8yTGv6pWnvs17JGUvMbidVm6a3Y1IUO8Nd4lci7kCKvOpbdU278y-7-mhL5vzuAXJm9ACemuL-ewraTH3VbVT1RcAh2DO8x0QuHj_B8QJlh4Ssi97UhT7Yk5VtEWE4-zHkhSwIBgjETlZGtNRYwYcbzfj05fkViIvdGyRXK6gCUF-Zc8"/>
+<!-- Crosshair Overlay -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40">
+<div class="w-12 h-12 border border-primary/50 relative">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 h-2 w-px bg-primary"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 h-2 w-px bg-primary"></div>
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-px bg-primary"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-px bg-primary"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Terminal Log Bar -->
+<footer class="h-8 bg-surface-container-lowest border-t-2 border-surface-variant px-margin-desktop flex items-center justify-between font-label-sm text-[10px] text-on-surface-variant overflow-hidden">
+<div class="flex items-center gap-4">
+<span class="text-primary font-bold">TERMINAL_LOG &gt;</span>
+<span class="italic" id="terminal-text">System ready. Waiting for operator input...</span>
+</div>
+<div class="flex items-center gap-4">
+<span>VER: 7.0.2-OMEGA</span>
+<span class="text-secondary font-bold">ENCRYPTION: ACTIVE</span>
+</div>
+</footer>
+</main>
+<script>
+        // Micro-interaction: Random Terminal Messages
+        const terminalMessages = [
+            "Data scrub complete for Sector 4...",
+            "Maintenance drone XJ-9 reporting for duty...",
+            "Warning: Minor radiation fluctuation in sub-level 2...",
+            "Calibration of Unit-04 successful...",
+            "Syncing planetary coordinates...",
+            "Accessing encrypted archives...",
+            "Optimal performance reached in Reactor 1..."
+        ];
+        
+        const terminalText = document.getElementById('terminal-text');
+        setInterval(() => {
+            const randomMsg = terminalMessages[Math.floor(Math.random() * terminalMessages.length)];
+            terminalText.style.opacity = '0';
+            setTimeout(() => {
+                terminalText.innerText = `LOG: ${randomMsg}`;
+                terminalText.style.opacity = '1';
+            }, 300);
+        }, 8000);
+
+        // Micro-interaction: Subtle flicker on cards
+        const cards = document.querySelectorAll('.bg-surface-container-high');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('crt-flicker');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('crt-flicker');
+            });
+        });
+    </script>
+</body></html>
